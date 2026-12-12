@@ -85,17 +85,19 @@ Output:
   - app-file-uploader — Image/file uploader with preview, drag-and-drop reordering, and size limits
 ```
 
-**Install a single component (recommended):**
+**Install components (recommended):**
 
 ```bash
 npx app-form add app-input-field
+# or several at once
+npx app-form add app-input-field app-textarea app-switch
 ```
 
 What this does:
 
 - Copies the files into `components/app-form/` (or `src/components/app-form/` if your project has a `src/` folder)
 - Adds the core `app-form` component automatically if it isn't there yet
-- Never overwrites files that already exist
+- Keeps files you already have: if one differs from the template, it is skipped and the CLI tells you how to replace it
 - Lists the `shadcn/ui` components the field needs, as a ready-to-run command
 - Warns about external dependencies (e.g. `lucide-react`) and a missing `lib/utils.ts`
 
@@ -104,6 +106,18 @@ What this does:
 ```bash
 npx app-form init
 ```
+
+### Updating components
+
+After upgrading app-form, replace your files with the new templates using `--overwrite`:
+
+```bash
+npx app-form@latest add app-input-field --overwrite
+# or everything
+npx app-form@latest init --overwrite
+```
+
+Files that already match the template are left alone. Files that differ are replaced, **including the shared `app-form.tsx` and `app-form.types.ts`**, so any local edits to them are lost. Commit first if you want to review the changes.
 
 ### Add the shadcn/ui components
 
