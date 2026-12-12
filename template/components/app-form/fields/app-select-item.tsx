@@ -43,10 +43,23 @@ const AppSelectItem = <T extends FieldValues, TValue = string>({
           <Select
             disabled={isDisabled}
             value={field.value !== undefined ? String(field.value) : ""}
-            onValueChange={(val) => field.onChange(parseValue(val))}
+            // Base UI's select can report null (cleared); Radix never does
+            onValueChange={(val: string | null) =>
+              field.onChange(val == null ? undefined : parseValue(val))
+            }
           >
             <SelectTrigger id={name} className={triggerClass}>
-              <SelectValue placeholder={placeholder} />
+              {/* Pass the label explicitly: Base UI's select shows the raw
+                  value ("female") otherwise. Radix shows it either way. */}
+              <SelectValue placeholder={placeholder}>
+                {
+                  options.find(
+                    (o) =>
+                      field.value !== undefined &&
+                      String(o.value) === String(field.value)
+                  )?.label
+                }
+              </SelectValue>
             </SelectTrigger>
             <SelectContent className={contentClass}>
               {options.map((item, index) => (

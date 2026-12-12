@@ -86,7 +86,8 @@ const AppCombobox = <T extends FieldValues, TValue = string>({
               </PopoverTrigger>
               <PopoverContent
                 className={cn(
-                  "w-(--radix-popover-trigger-width) p-0",
+                  // Match the trigger's width: Radix and Base UI name the variable differently
+                  "w-[var(--radix-popover-trigger-width,var(--anchor-width))] p-0",
                   contentClass
                 )}
                 align="start"

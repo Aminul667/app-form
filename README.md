@@ -11,7 +11,7 @@
 ## ✨ Features
 
 - ✅ Built with `react-hook-form` and `zod`
-- ✅ Uses `Tailwind CSS` + `shadcn/ui` components
+- ✅ Uses `Tailwind CSS` + `shadcn/ui` components, with either Radix or Base UI (shadcn's default)
 - ✅ Reusable form fields: Input, Textarea, Select, Checkbox, Radio, Switch, Combobox, Multi-Select, File/Image Upload, and more
 - ✅ One-by-one component installation (shadcn-style)
 - ✅ Dependency-aware CLI (auto-installs internal deps)
@@ -34,7 +34,7 @@ Visit the site for the complete setup guide and runnable examples — basic form
 
 ### 1. Set up shadcn/ui
 
-Skip this if your project already uses shadcn/ui.
+Skip this if your project already uses shadcn/ui. Both component libraries shadcn offers, Base UI (the default) and Radix, are supported.
 
 ```bash
 npx shadcn@latest init
