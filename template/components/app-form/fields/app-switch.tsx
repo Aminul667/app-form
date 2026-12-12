@@ -1,6 +1,6 @@
 "use client";
 
-import { Controller, FieldValues, get } from "react-hook-form";
+import { Controller, FieldValues, FieldError, get } from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { FormSwitchProps } from "../app-form.types";
@@ -17,6 +17,9 @@ const AppSwitch = <T extends FieldValues>({
   descriptionClass = "",
   switchClass = "",
 }: FormSwitchProps<T>) => {
+  // `get` resolves nested names like "address.city"; cast because newer
+  // react-hook-form types its result as unknown.
+  const fieldError = get(errors, name) as FieldError | undefined;
   return (
     <Controller
       name={name}
@@ -44,9 +47,9 @@ const AppSwitch = <T extends FieldValues>({
               disabled={isDisabled}
             />
           </div>
-          {get(errors, name) && (
+          {fieldError && (
             <p className="text-red-500 text-sm mt-1">
-              {String(get(errors, name)?.message)}
+              {String(fieldError.message)}
             </p>
           )}
         </div>

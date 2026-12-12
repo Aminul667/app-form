@@ -3,7 +3,7 @@
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
-import { Controller, FieldValues, get } from "react-hook-form";
+import { Controller, FieldValues, FieldError, get } from "react-hook-form";
 import { FormRadioGroupProps } from "../app-form.types";
 
 const AppRadioGroup = <T extends FieldValues, TValue = string>({
@@ -21,6 +21,9 @@ const AppRadioGroup = <T extends FieldValues, TValue = string>({
   optionLabelClass,
   isDisabled = false,
 }: FormRadioGroupProps<T, TValue>) => {
+  // `get` resolves nested names like "address.city"; cast because newer
+  // react-hook-form types its result as unknown.
+  const fieldError = get(errors, name) as FieldError | undefined;
   return (
     <Controller
       name={name}
@@ -53,9 +56,9 @@ const AppRadioGroup = <T extends FieldValues, TValue = string>({
               );
             })}
           </RadioGroup>
-          {get(errors, name) && (
+          {fieldError && (
             <p className="text-red-500 text-sm mt-1">
-              {String(get(errors, name)?.message)}
+              {String(fieldError.message)}
             </p>
           )}
         </div>

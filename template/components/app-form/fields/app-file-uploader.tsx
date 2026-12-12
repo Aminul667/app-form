@@ -213,13 +213,17 @@ const AppFileUploader = <T extends FieldValues>({
   // `get` resolves nested names like "profile.photos". The value is an array,
   // so a schema error on one file lands at e.g. "photos.2": fall back to the
   // first per-file message when there is no array-level one.
-  const fieldError = get(errors, name);
+  // Cast because newer react-hook-form types get()'s result as unknown.
+  const fieldError = get(errors, name) as
+    | ({ message?: string; root?: { message?: string } } & Array<
+        { message?: string } | undefined
+      >)
+    | undefined;
   const errorMessage: string | undefined =
     fieldError?.message ??
     fieldError?.root?.message ??
     (Array.isArray(fieldError)
-      ? fieldError.find((e: { message?: string } | undefined) => e?.message)
-          ?.message
+      ? fieldError.find((e) => e?.message)?.message
       : undefined);
 
   return (

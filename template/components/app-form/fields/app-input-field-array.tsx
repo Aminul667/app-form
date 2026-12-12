@@ -43,7 +43,13 @@ const AppInputFieldArray = <T extends FieldValues>({
 
   // Array-level error (e.g. min/max length). `get` resolves nested paths
   // like "profile.tags", which errors[name] would miss.
-  const fieldErrors = get(errors, name);
+  // Cast because newer react-hook-form types get()'s result as unknown.
+  const fieldErrors = get(errors, name) as
+    | ({ message?: string; root?: { message?: string } } & Record<
+        number,
+        { message?: string } | undefined
+      >)
+    | undefined;
   const errorMessage: string | undefined =
     typeof fieldErrors?.message === "string"
       ? fieldErrors.message

@@ -1,7 +1,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { FieldValues, get } from "react-hook-form";
+import { FieldValues, FieldError, get } from "react-hook-form";
 import { TextareaFieldProps } from "../app-form.types";
 
 const AppTextarea = <T extends FieldValues>({
@@ -16,6 +16,9 @@ const AppTextarea = <T extends FieldValues>({
   textareaClass,
   labelClass,
 }: TextareaFieldProps<T>) => {
+  // `get` resolves nested names like "address.city"; cast because newer
+  // react-hook-form types its result as unknown.
+  const fieldError = get(errors, name) as FieldError | undefined;
   const defaultTextareaClass =
     "flex w-full self-stretch px-3 py-1.5 rounded-md border border-gray-400 bg-white";
 
@@ -34,9 +37,9 @@ const AppTextarea = <T extends FieldValues>({
         {...register(name)}
         disabled={isDisabled}
       />
-      {get(errors, name) && (
+      {fieldError && (
         <p className="text-red-500 text-sm mt-1">
-          {get(errors, name)?.message}
+          {fieldError.message}
         </p>
       )}
     </div>

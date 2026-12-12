@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Controller, FieldValues, get } from "react-hook-form";
+import { Controller, FieldValues, FieldError, get } from "react-hook-form";
 import { Check, ChevronsUpDown } from "lucide-react";
 
 import { Label } from "@/components/ui/label";
@@ -39,6 +39,9 @@ const AppCombobox = <T extends FieldValues, TValue = string>({
   itemClass,
   isDisabled = false,
 }: FormComboboxProps<T, TValue>) => {
+  // `get` resolves nested names like "address.city"; cast because newer
+  // react-hook-form types its result as unknown.
+  const fieldError = get(errors, name) as FieldError | undefined;
   const [open, setOpen] = useState(false);
 
   return (
@@ -112,9 +115,9 @@ const AppCombobox = <T extends FieldValues, TValue = string>({
                 </Command>
               </PopoverContent>
             </Popover>
-            {get(errors, name) && (
+            {fieldError && (
               <p className="text-red-500 text-sm mt-1">
-                {String(get(errors, name)?.message)}
+                {String(fieldError.message)}
               </p>
             )}
           </div>

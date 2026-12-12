@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { FieldValues, get } from "react-hook-form";
+import { FieldValues, FieldError, get } from "react-hook-form";
 import { InputFieldProps } from "../app-form.types";
 
 const AppInputField = <T extends FieldValues>({
@@ -16,6 +16,9 @@ const AppInputField = <T extends FieldValues>({
   inputClass,
   labelClass,
 }: InputFieldProps<T>) => {
+  // `get` resolves nested names like "address.city"; cast because newer
+  // react-hook-form types its result as unknown.
+  const fieldError = get(errors, name) as FieldError | undefined;
   const registerValueType = type === "number" ? { valueAsNumber: true } : {};
 
   const defaultInputClass =
@@ -37,9 +40,9 @@ const AppInputField = <T extends FieldValues>({
         {...register(name, registerValueType)}
         disabled={isDisabled}
       />
-      {get(errors, name) && (
+      {fieldError && (
         <p className="text-red-500 text-sm mt-1">
-          {get(errors, name)?.message}
+          {fieldError.message}
         </p>
       )}
     </div>

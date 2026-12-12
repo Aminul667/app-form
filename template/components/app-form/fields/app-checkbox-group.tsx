@@ -1,6 +1,6 @@
 "use client";
 
-import { Controller, FieldValues, get } from "react-hook-form";
+import { Controller, FieldValues, FieldError, get } from "react-hook-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,9 @@ const AppCheckboxGroup = <T extends FieldValues, TValue = string>({
   checkboxClass,
   isDisabled = false,
 }: FormCheckboxGroupProps<T, TValue>) => {
+  // `get` resolves nested names like "address.city"; cast because newer
+  // react-hook-form types its result as unknown.
+  const fieldError = get(errors, name) as FieldError | undefined;
   return (
     <Controller
       name={name}
@@ -72,9 +75,9 @@ const AppCheckboxGroup = <T extends FieldValues, TValue = string>({
                 );
               })}
             </div>
-            {get(errors, name) && (
+            {fieldError && (
               <p className="text-red-500 text-sm mt-1">
-                {String(get(errors, name)?.message)}
+                {String(fieldError.message)}
               </p>
             )}
           </div>
