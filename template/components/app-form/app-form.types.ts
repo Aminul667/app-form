@@ -181,6 +181,8 @@ export interface InputFieldArrayProps<T extends FieldValues> {
   addButtonText?: string;
   addButtonClass?: string;
   minFields?: number;
+  /** Disables every input and the add/remove buttons. */
+  isDisabled?: boolean;
 }
 
 // file upload

@@ -1,3 +1,5 @@
+"use client";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -20,6 +22,7 @@ const AppInputFieldArray = <T extends FieldValues>({
   addButtonText = "Add",
   addButtonClass,
   minFields = 1,
+  isDisabled = false,
 }: InputFieldArrayProps<T>) => {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -74,12 +77,15 @@ const AppInputFieldArray = <T extends FieldValues>({
                   type={type}
                   placeholder={placeholder}
                   className={inputClass || defaultInputClass}
+                  disabled={isDisabled}
                 />
                 {fields.length > minFields && (
                   <Button
                     type="button"
                     variant="outline"
                     size="icon"
+                    disabled={isDisabled}
+                    aria-label={`Remove item ${index + 1}`}
                     onClick={() => remove(index)}
                     className="shrink-0 text-red-500 hover:text-red-700 hover:bg-red-50"
                   >
@@ -100,6 +106,7 @@ const AppInputFieldArray = <T extends FieldValues>({
       <Button
         type="button"
         variant="outline"
+        disabled={isDisabled}
         onClick={() => append("" as never)}
         className={cn("mt-3", addButtonClass)}
       >

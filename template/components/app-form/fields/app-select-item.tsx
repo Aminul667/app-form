@@ -45,7 +45,7 @@ const AppSelectItem = <T extends FieldValues, TValue = string>({
             value={field.value !== undefined ? String(field.value) : ""}
             onValueChange={(val) => field.onChange(parseValue(val))}
           >
-            <SelectTrigger className={triggerClass}>
+            <SelectTrigger id={name} className={triggerClass}>
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent className={contentClass}>

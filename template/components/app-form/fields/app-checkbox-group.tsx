@@ -43,8 +43,14 @@ const AppCheckboxGroup = <T extends FieldValues, TValue = string>({
 
         return (
           <div className={containerClass}>
-            {label && <Label className={labelClass}>{label}</Label>}
+            {label && (
+              <Label id={`${name}-label`} className={labelClass}>
+                {label}
+              </Label>
+            )}
             <div
+              role="group"
+              aria-labelledby={label ? `${name}-label` : undefined}
               className={cn(
                 orientation === "horizontal"
                   ? "flex flex-wrap gap-4"

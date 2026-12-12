@@ -7,6 +7,7 @@ import { Check, ChevronsUpDown, X } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import {
   Popover,
+  PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
@@ -72,47 +73,58 @@ const AppMultiSelect = <T extends FieldValues, TValue = string>({
 
         return (
           <div className={containerClass}>
-            {label && <Label className={labelClass}>{label}</Label>}
+            {label && (
+              <Label htmlFor={name} className={labelClass}>
+                {label}
+              </Label>
+            )}
             <Popover open={open} onOpenChange={setOpen}>
-              <PopoverTrigger
-                type="button"
-                disabled={isDisabled}
-                className={cn(
-                  "flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-gray-400 bg-white px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50",
-                  triggerClass
-                )}
-              >
-                <div className="flex flex-1 flex-wrap items-center gap-1">
-                  {selectedOptions.length === 0 ? (
-                    <span className="text-muted-foreground">{placeholder}</span>
-                  ) : (
-                    selectedOptions.map((opt) => (
-                      <span
-                        key={String(opt.value)}
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-xs",
-                          chipClass
-                        )}
-                      >
-                        {opt.label}
-                        <span
-                          role="button"
-                          tabIndex={-1}
-                          aria-label={`Remove ${opt.label}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            remove(opt.value);
-                          }}
-                          className="cursor-pointer rounded-full hover:bg-slate-300"
-                        >
-                          <X className="h-3 w-3" />
-                        </span>
-                      </span>
-                    ))
+              {/* The bordered box is the anchor (positions the list and sets its
+                  width). Chips and their remove buttons sit beside the trigger,
+                  not inside it, so no button is nested in another button. */}
+              <PopoverAnchor asChild>
+                <div
+                  aria-disabled={isDisabled || undefined}
+                  className={cn(
+                    "flex min-h-9 w-full flex-wrap items-center gap-1 rounded-md border border-gray-400 bg-white px-3 py-1.5 text-sm focus-within:ring-2 focus-within:ring-slate-300",
+                    isDisabled && "cursor-not-allowed opacity-50",
+                    triggerClass
                   )}
+                >
+                  {selectedOptions.map((opt) => (
+                    <span
+                      key={String(opt.value)}
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-xs",
+                        chipClass
+                      )}
+                    >
+                      {opt.label}
+                      <button
+                        type="button"
+                        disabled={isDisabled}
+                        aria-label={`Remove ${opt.label}`}
+                        onClick={() => remove(opt.value)}
+                        className="cursor-pointer rounded-full outline-none hover:bg-slate-300 focus-visible:bg-slate-300 disabled:cursor-not-allowed"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+                  <PopoverTrigger
+                    id={name}
+                    type="button"
+                    disabled={isDisabled}
+                    aria-label={label ? undefined : placeholder}
+                    className="flex min-w-16 flex-1 items-center justify-between gap-2 self-stretch text-left outline-none disabled:cursor-not-allowed"
+                  >
+                    <span className="text-muted-foreground">
+                      {selectedOptions.length === 0 ? placeholder : ""}
+                    </span>
+                    <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+                  </PopoverTrigger>
                 </div>
-                <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
-              </PopoverTrigger>
+              </PopoverAnchor>
               <PopoverContent
                 className={cn(
                   "w-(--radix-popover-trigger-width) p-0",

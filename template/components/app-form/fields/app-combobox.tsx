@@ -62,9 +62,14 @@ const AppCombobox = <T extends FieldValues, TValue = string>({
 
         return (
           <div className={containerClass}>
-            {label && <Label className={labelClass}>{label}</Label>}
+            {label && (
+              <Label htmlFor={name} className={labelClass}>
+                {label}
+              </Label>
+            )}
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger
+                id={name}
                 type="button"
                 disabled={isDisabled}
                 className={cn(

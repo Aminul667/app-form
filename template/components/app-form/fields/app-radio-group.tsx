@@ -30,8 +30,13 @@ const AppRadioGroup = <T extends FieldValues, TValue = string>({
       control={control}
       render={({ field }) => (
         <div className={containerClass}>
-          {label && <Label className={labelClass}>{label}</Label>}
+          {label && (
+            <Label id={`${name}-label`} className={labelClass}>
+              {label}
+            </Label>
+          )}
           <RadioGroup
+            aria-labelledby={label ? `${name}-label` : undefined}
             disabled={isDisabled}
             value={field.value !== undefined ? String(field.value) : ""}
             onValueChange={(val) => field.onChange(parseValue(val))}
