@@ -12,7 +12,7 @@
 
 - ✅ Built with `react-hook-form` and `zod`
 - ✅ Uses `Tailwind CSS` + `shadcn/ui` components
-- ✅ Reusable form fields: Input, Textarea, Select, Checkbox, Radio, Switch, Combobox, Multi-Select, Image Upload, and more
+- ✅ Reusable form fields: Input, Textarea, Select, Checkbox, Radio, Switch, Combobox, Multi-Select, File/Image Upload, and more
 - ✅ One-by-one component installation (shadcn-style)
 - ✅ Dependency-aware CLI (auto-installs internal deps)
 - ✅ Clear warnings for required shadcn & external packages
@@ -26,39 +26,63 @@ Full setup instructions and live, copy-paste examples for every field are on the
 
 ### 👉 **[app-form-client.vercel.app](https://app-form-client.vercel.app)**
 
-Visit the site for the complete setup guide (peer dependencies, shadcn/ui configuration, schema setup) and runnable examples — basic forms, login forms, and advanced programmatic control with `setValue`, `watch`, `getValues`, and `reset`.
+Visit the site for the complete setup guide and runnable examples — basic forms, login forms, and advanced programmatic control with `setValue`, `watch`, `getValues`, and `reset`.
 
 ---
 
-## 📦 Installation
+## 🚀 Getting Started
+
+### 1. Set up shadcn/ui
+
+Skip this if your project already uses shadcn/ui.
+
+```bash
+npx shadcn@latest init
+```
+
+This sets up Tailwind CSS, the `@/` import alias and `lib/utils.ts`, all of which the generated components rely on.
+
+### 2. Install peer dependencies
+
+```bash
+npm install react-hook-form zod @hookform/resolvers lucide-react
+```
+
+Requires **zod v4**. `lucide-react` is only used by the combobox, multi-select, file uploader and input field array.
+
+### 3. Install the package
 
 ```bash
 npm install app-form
 ```
 
+---
+
 ## ⚙️ CLI Usage
 
-List available components
+**List available components:**
 
 ```bash
 npx app-form list
 ```
 
-Example output:
+Output:
 
-```bash
-app-form
-app-input-field
-app-textarea
-app-checkbox
-app-checkbox-group
-app-switch
-app-radio-group
-app-select-item
-app-combobox
-app-multi-select
-app-file-uploader
-app-input-field-array
+```text
+📦 Available app-form components:
+
+  - app-form — Core form wrapper using react-hook-form and zod
+  - app-input-field — Text input field integrated with AppForm
+  - app-checkbox — Checkbox field integrated with AppForm
+  - app-select-item — Select dropdown field integrated with AppForm
+  - app-textarea — Multi-line textarea field integrated with AppForm
+  - app-switch — Toggle switch field integrated with AppForm
+  - app-radio-group — Single-choice radio group field integrated with AppForm
+  - app-checkbox-group — Multiple-choice checkbox group field integrated with AppForm
+  - app-combobox — Searchable single-select combobox integrated with AppForm
+  - app-multi-select — Searchable multi-select with chips and optional selection limit
+  - app-input-field-array — Dynamic array of input fields with add/remove functionality
+  - app-file-uploader — Image/file uploader with preview, drag-and-drop reordering, and size limits
 ```
 
 **Install a single component (recommended):**
@@ -69,10 +93,11 @@ npx app-form add app-input-field
 
 What this does:
 
-- Installs app-form automatically if required
-- Copies files into `components/app-form/`
-- Lists the required `shadcn/ui` components for each field
-- Warns about external dependencies (e.g. `lucide-react`)
+- Copies the files into `components/app-form/` (or `src/components/app-form/` if your project has a `src/` folder)
+- Adds the core `app-form` component automatically if it isn't there yet
+- Never overwrites files that already exist
+- Lists the `shadcn/ui` components the field needs, as a ready-to-run command
+- Warns about external dependencies (e.g. `lucide-react`) and a missing `lib/utils.ts`
 
 **Install all components:**
 
@@ -80,11 +105,27 @@ What this does:
 npx app-form init
 ```
 
+### Add the shadcn/ui components
+
+After each install the CLI prints exactly which shadcn/ui components are needed. For example, `app-input-field` needs:
+
+```bash
+npx shadcn@latest add input label
+```
+
+If you ran `npx app-form init`, you need all of them:
+
+```bash
+npx shadcn@latest add input label checkbox select textarea switch radio-group popover command button
+```
+
+---
+
 ## 📁 Generated File Structure
 
-Once initialized, you'll get:
+Once initialized, you'll get (under `src/` if your project has one):
 
-<pre> 
+<pre>
 components/
 └── app-form/
     ├── app-form.tsx
@@ -104,22 +145,6 @@ components/
 </pre>
 
 All files are owned by your project and fully editable.
-
----
-
-## 🔌 Peer Dependencies
-
-You must already have these installed in your app:
-
-```bash
-npm install react react-dom react-hook-form zod @hookform/resolvers tailwindcss class-variance-authority
-```
-
-And make sure the required shadcn/ui components are generated. The CLI prints exactly which ones each field needs when you install it — see the [setup guide](https://app-form-client.vercel.app) for full details.
-
-```bash
-npx shadcn@latest add input label checkbox select
-```
 
 ---
 

@@ -90,12 +90,31 @@ function installComponent(name: string) {
 
   if (meta.requires?.length) {
     meta.requires.forEach((req) => {
-      const exists = fs.existsSync(path.join(PROJECT_ROOT, req));
-      if (!exists) {
-        console.log(chalk.yellow(`⚠️ Missing required file: ${req}`));
+      if (!requiredFileExists(req)) {
+        console.log(
+          chalk.yellow(
+            `⚠️ Missing required file: ${req} (looked in ./ and ./src/)`
+          )
+        );
+        if (req === "lib/utils.ts") {
+          console.log(
+            chalk.blue("👉 Run: npx shadcn@latest init (it creates lib/utils.ts)")
+          );
+        }
       }
     });
   }
+}
+
+/**
+ * Registry `requires` paths are written relative to the source root
+ * (e.g. "lib/utils.ts"). Projects with a `src/` directory keep them under
+ * `src/`, so check both locations, like getComponentsDir() does.
+ */
+function requiredFileExists(req: string) {
+  return [PROJECT_ROOT, path.join(PROJECT_ROOT, "src")].some((root) =>
+    fs.existsSync(path.join(root, req))
+  );
 }
 
 /* ---------------------------------- */

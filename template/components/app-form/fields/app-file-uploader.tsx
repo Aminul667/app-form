@@ -1,12 +1,83 @@
 "use client";
 
 import { Label } from "@/components/ui/label";
-import { Upload, X } from "lucide-react";
+import { FileText, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Controller, FieldValues } from "react-hook-form";
+import { FieldValues, useController } from "react-hook-form";
 import { FormImageUploadProps, UploadZoneCtx } from "../app-form.types";
 
-type ImageItem = { id: string; file: File; url: string };
+/* ---------------------------------- */
+/* Helpers                             */
+/* ---------------------------------- */
+
+/** Mirrors the input `accept` attribute so drag-and-drop gets the same rules. */
+const matchesAccept = (file: File, accept: string) => {
+  const tokens = accept
+    .split(",")
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean);
+  if (tokens.length === 0) return true;
+
+  const type = file.type.toLowerCase();
+  const fileName = file.name.toLowerCase();
+
+  return tokens.some((token) => {
+    if (token.startsWith(".")) return fileName.endsWith(token);
+    if (token.endsWith("/*")) return type.startsWith(token.slice(0, -1));
+    return type === token;
+  });
+};
+
+const reorder = <V,>(arr: V[], from: number, to: number) => {
+  const copy = arr.slice();
+  const [moved] = copy.splice(from, 1);
+  copy.splice(to, 0, moved);
+  return copy;
+};
+
+const hasFiles = (e: React.DragEvent) =>
+  Array.from(e.dataTransfer.types).includes("Files");
+
+/**
+ * Owns one object URL per file. Created and revoked inside an effect so it is
+ * safe under StrictMode (the re-run creates a fresh URL) and never leaks.
+ */
+const FilePreview = ({ file, alt }: { file: File; alt: string }) => {
+  const imgRef = useRef<HTMLImageElement>(null);
+  const isImage = file.type.startsWith("image/");
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!isImage || !img) return;
+    const url = URL.createObjectURL(file);
+    img.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file, isImage]);
+
+  if (!isImage) {
+    return (
+      <div className="w-full h-24 rounded-lg border border-black/10 bg-slate-50 flex flex-col items-center justify-center gap-1 px-2">
+        <FileText className="w-6 h-6 text-slate-500" />
+        <span className="w-full truncate text-center text-xs text-slate-600">
+          {file.name}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      ref={imgRef}
+      alt={alt}
+      className="w-full h-24 object-cover rounded-lg border border-black/10"
+    />
+  );
+};
+
+/* ---------------------------------- */
+/* Component                           */
+/* ---------------------------------- */
 
 const AppFileUploader = <T extends FieldValues>({
   name,
@@ -15,195 +86,219 @@ const AppFileUploader = <T extends FieldValues>({
   label = "Upload Images",
   maxImages = 10,
   maxFileSizeMB = 10,
+  accept = "image/*",
   uploadZoneInner,
   labelClass,
   containerClass,
 }: FormImageUploadProps<T>) => {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  // The form value is the single source of truth, so reset() / setValue()
+  // are always reflected in the previews.
+  const { field } = useController({ name, control });
+  const files: File[] = Array.isArray(field.value) ? field.value : [];
 
-  // Track active object URLs to avoid stale-cleanup problems
-  const urlsRef = useRef<Set<string>>(new Set());
-
-  const [items, setItems] = useState<ImageItem[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const [rejections, setRejections] = useState<string[]>([]);
   const dragIndexRef = useRef<number | null>(null);
 
-  const remainingSlots = Math.max(0, maxImages - items.length);
-  const makeId = () => crypto.randomUUID();
+  // Stable React keys derived from file metadata; a counter suffix keeps
+  // identical-looking files unique. Pure, so it survives reorder/remove.
+  const seenKeys = new Map<string, number>();
+  const keys = files.map((file) => {
+    const base = `${file.name}-${file.size}-${file.lastModified}`;
+    const n = seenKeys.get(base) ?? 0;
+    seenKeys.set(base, n + 1);
+    return `${base}#${n}`;
+  });
 
-  const handleFiles = (
-    files: FileList | null,
-    onChange: (val: File[]) => void
-  ) => {
-    if (!files || remainingSlots === 0) return;
+  const remaining = Math.max(0, maxImages - files.length);
 
-    const fileArray = Array.from(files).slice(0, remainingSlots);
-    const validFiles = fileArray.filter(
-      (f) => f.size <= maxFileSizeMB * 1024 * 1024
-    );
+  const addFiles = (incoming: FileList | null) => {
+    if (!incoming || incoming.length === 0) return;
 
-    const newItems = validFiles.map((file) => {
-      const url = URL.createObjectURL(file); // create
-      urlsRef.current.add(url); // ✅ track
-      return { id: makeId(), file, url };
-    });
+    const problems: string[] = [];
+    const valid: File[] = [];
 
-    const next = [...items, ...newItems];
-    setItems(next);
-    onChange(next.map((it) => it.file));
-  };
-
-  const removeImage = (index: number, onChange: (val: File[]) => void) => {
-    setItems((prev) => {
-      const target = prev[index];
-      if (target) {
-        URL.revokeObjectURL(target.url); // ✅ revoke
-        urlsRef.current.delete(target.url); // ✅ untrack
+    Array.from(incoming).forEach((file) => {
+      if (!matchesAccept(file, accept)) {
+        problems.push(`${file.name}: file type not allowed`);
+      } else if (file.size > maxFileSizeMB * 1024 * 1024) {
+        problems.push(`${file.name}: larger than ${maxFileSizeMB}MB`);
+      } else {
+        valid.push(file);
       }
-      const next = prev.filter((_, i) => i !== index);
-      onChange(next.map((it) => it.file));
-      return next;
     });
+
+    const accepted = valid.slice(0, remaining);
+    const overflow = valid.length - accepted.length;
+    if (overflow > 0) {
+      problems.push(
+        `${overflow} file${overflow > 1 ? "s" : ""} skipped: maximum is ${maxImages}`
+      );
+    }
+
+    setRejections(problems);
+    if (accepted.length > 0) {
+      field.onChange([...files, ...accepted]);
+    }
   };
 
-  // Reorder helper
-  const reorder = <T,>(arr: T[], from: number, to: number) => {
-    const copy = arr.slice();
-    const [moved] = copy.splice(from, 1);
-    copy.splice(to, 0, moved);
-    return copy;
+  const removeFile = (index: number) => {
+    setRejections([]);
+    field.onChange(files.filter((_, i) => i !== index));
   };
 
-  // Native DnD handlers
-  const onDragStart = (index: number) => () => {
+  /* Upload zone: drop files from the OS */
+  const onZoneDragOver = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = remaining > 0 ? "copy" : "none";
+    setIsDragging(true);
+  };
+
+  const onZoneDragLeave = (e: React.DragEvent) => {
+    // Ignore leave events fired when moving between child elements
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    setIsDragging(false);
+  };
+
+  const onZoneDrop = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    setIsDragging(false);
+    addFiles(e.dataTransfer.files);
+  };
+
+  /* Preview grid: reorder existing files */
+  const onTileDragStart = (index: number) => () => {
     dragIndexRef.current = index;
   };
 
-  const onDragOver: React.DragEventHandler = (e) => {
-    e.preventDefault(); // allow drop
+  const onTileDragOver = (e: React.DragEvent) => {
+    e.preventDefault(); // allow drop (and stop the browser opening OS files)
   };
 
-  const onDrop =
-    (dropIndex: number, onChange: (val: File[]) => void) =>
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      const from = dragIndexRef.current;
-      if (from == null || from === dropIndex) return;
-
-      setItems((prev) => {
-        const next = reorder(prev, from, dropIndex);
-        onChange(next.map((it) => it.file));
-        return next;
-      });
-
-      dragIndexRef.current = null;
-    };
-
-  // Cleanup remaining object URLs on unmount (uses urlsRef, no stale deps)
-  useEffect(() => {
-    // snapshot the Set reference when the effect is set up
-    const urls = urlsRef.current;
-
-    return () => {
-      // revoke everything still tracked
-      urls.forEach((url) => URL.revokeObjectURL(url));
-      urls.clear();
-    };
-  }, []);
+  const onTileDrop = (dropIndex: number) => (e: React.DragEvent) => {
+    e.preventDefault();
+    const from = dragIndexRef.current;
+    dragIndexRef.current = null;
+    if (from == null || from === dropIndex) return;
+    field.onChange(reorder(files, from, dropIndex));
+  };
 
   const renderUploadZoneInner = () => {
-    const ctx: UploadZoneCtx = { maxFileSizeMB };
+    const ctx: UploadZoneCtx = {
+      maxFileSizeMB,
+      maxFiles: maxImages,
+      remaining,
+      isDragging,
+    };
 
     if (typeof uploadZoneInner === "function") return uploadZoneInner(ctx);
     if (uploadZoneInner) return uploadZoneInner;
 
-    // default content
     return (
       <div className="flex flex-col items-center gap-2">
         <Upload className="w-10 h-10" />
-        <span className="font-medium">Drop files or click to browse</span>
+        <span className="font-medium">
+          {isDragging ? "Drop to upload" : "Drop files or click to browse"}
+        </span>
         <span className="text-sm">
-          Supported: PNG/JPG · up to {maxFileSizeMB}MB each
+          {accept === "image/*" ? "Images" : "Files"} · up to {maxFileSizeMB}MB
+          each
         </span>
       </div>
     );
   };
 
+  const fieldError = errors?.[name];
+
   return (
-    <Controller
-      name={name}
-      control={control}
-      render={({ field: { onChange } }) => (
-        <div className="space-y-4">
-          <Label className={labelClass ? labelClass : "text-sm font-medium"}>
-            {label} (Max {maxImages})
-          </Label>
+    <div className="space-y-4">
+      <Label className={labelClass ? labelClass : "text-sm font-medium"}>
+        {label} (Max {maxImages})
+      </Label>
 
-          {/* Upload Zone */}
-          <div
-            className={
-              containerClass
-                ? containerClass
-                : "border-2 border-dashed border-black/30 rounded-lg p-6 text-center"
-            }
-          >
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              ref={fileInputRef}
-              onChange={(e) => handleFiles(e.target.files, onChange)}
-              id={name}
-            />
-            <label htmlFor={name} className="cursor-pointer">
-              {renderUploadZoneInner()}
-            </label>
-          </div>
+      {/* Upload Zone */}
+      <div
+        onDragOver={onZoneDragOver}
+        onDragLeave={onZoneDragLeave}
+        onDrop={onZoneDrop}
+        data-dragging={isDragging || undefined}
+        className={
+          containerClass
+            ? containerClass
+            : `border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+                isDragging ? "border-black/60 bg-black/5" : "border-black/30"
+              }`
+        }
+      >
+        <input
+          type="file"
+          accept={accept}
+          multiple
+          className="hidden"
+          id={name}
+          disabled={remaining === 0}
+          onChange={(e) => {
+            addFiles(e.target.files);
+            // Clear so picking the same file again still fires onChange
+            e.target.value = "";
+          }}
+        />
+        <label
+          htmlFor={name}
+          className={remaining === 0 ? "cursor-not-allowed" : "cursor-pointer"}
+        >
+          {renderUploadZoneInner()}
+        </label>
+      </div>
 
-          {/* Preview grid with drag-and-drop */}
-          {items.length > 0 && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {items.map((it, index) => (
-                <div
-                  key={it.id}
-                  className="relative"
-                  draggable
-                  onDragStart={onDragStart(index)}
-                  onDragOver={onDragOver}
-                  onDrop={onDrop(index, onChange)}
-                >
-                  <img
-                    src={it.url}
-                    alt={`Preview ${index + 1}`}
-                    className="w-full h-24 object-cover rounded-lg border border-[#B1AB86]/30"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeImage(index, onChange)}
-                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 cursor-pointer"
-                    aria-label="Remove image"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
+      {/* Files that were not added */}
+      {rejections.length > 0 && (
+        <ul className="text-amber-600 text-sm space-y-0.5">
+          {rejections.map((msg, i) => (
+            <li key={i}>{msg}</li>
+          ))}
+        </ul>
+      )}
 
-                  {/* (Optional) small drag handle indicator */}
-                  <div className="absolute bottom-1 left-1 right-1 text-center text-[10px] bg-white/70 rounded px-1">
-                    drag to reorder
-                  </div>
-                </div>
-              ))}
+      {/* Preview grid with drag-and-drop reordering */}
+      {files.length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {files.map((file, index) => (
+            <div
+              key={keys[index]}
+              className="relative"
+              draggable
+              onDragStart={onTileDragStart(index)}
+              onDragOver={onTileDragOver}
+              onDrop={onTileDrop(index)}
+            >
+              <FilePreview file={file} alt={`Preview ${index + 1}`} />
+              <button
+                type="button"
+                onClick={() => removeFile(index)}
+                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 cursor-pointer"
+                aria-label={`Remove ${file.name}`}
+              >
+                <X className="w-3 h-3" />
+              </button>
+
+              <div className="absolute bottom-1 left-1 right-1 text-center text-[10px] bg-white/70 rounded px-1">
+                drag to reorder
+              </div>
             </div>
-          )}
-
-          {/* Error Message */}
-          {errors?.[name] && (
-            <p className="text-red-500 text-sm mt-1">
-              {String(errors[name]?.message)}
-            </p>
-          )}
+          ))}
         </div>
       )}
-    />
+
+      {/* Error Message */}
+      {fieldError && (
+        <p className="text-red-500 text-sm mt-1">
+          {String(fieldError?.message)}
+        </p>
+      )}
+    </div>
   );
 };
 

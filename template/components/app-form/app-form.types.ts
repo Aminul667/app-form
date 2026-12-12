@@ -187,6 +187,12 @@ export interface InputFieldArrayProps<T extends FieldValues> {
 
 export type UploadZoneCtx = {
   maxFileSizeMB: number;
+  /** Max number of files allowed (the `maxImages` prop). */
+  maxFiles: number;
+  /** How many more files can still be added. */
+  remaining: number;
+  /** True while files are being dragged over the upload zone. */
+  isDragging: boolean;
 };
 
 export interface FormImageUploadProps<T extends FieldValues> {
@@ -195,6 +201,12 @@ export interface FormImageUploadProps<T extends FieldValues> {
   errors?: FieldErrors<T>;
   maxImages?: number;
   maxFileSizeMB?: number;
+  /**
+   * Accepted file types, same syntax as the input's `accept` attribute
+   * (e.g. "image/*", "application/pdf", ".png,.jpg"). Defaults to "image/*".
+   * Also enforced for drag-and-drop, which bypasses the native attribute.
+   */
+  accept?: string;
   label?: string;
   labelClass?: string;
   containerClass?: string;
