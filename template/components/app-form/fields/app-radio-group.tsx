@@ -3,7 +3,7 @@
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
-import { Controller, FieldValues } from "react-hook-form";
+import { Controller, FieldValues, get } from "react-hook-form";
 import { FormRadioGroupProps } from "../app-form.types";
 
 const AppRadioGroup = <T extends FieldValues, TValue = string>({
@@ -53,9 +53,9 @@ const AppRadioGroup = <T extends FieldValues, TValue = string>({
               );
             })}
           </RadioGroup>
-          {errors?.[name] && (
+          {get(errors, name) && (
             <p className="text-red-500 text-sm mt-1">
-              {String(errors[name]?.message)}
+              {String(get(errors, name)?.message)}
             </p>
           )}
         </div>

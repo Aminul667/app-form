@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FormSelectProps } from "../app-form.types";
-import { Controller, FieldValues } from "react-hook-form";
+import { Controller, FieldValues, get } from "react-hook-form";
 
 const AppSelectItem = <T extends FieldValues, TValue = string>({
   name,
@@ -57,9 +57,9 @@ const AppSelectItem = <T extends FieldValues, TValue = string>({
               ))}
             </SelectContent>
           </Select>
-          {errors?.[name] && (
+          {get(errors, name) && (
             <p className="text-red-500 text-sm mt-1">
-              {String(errors[name]?.message)}
+              {String(get(errors, name)?.message)}
             </p>
           )}
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Controller, FieldValues } from "react-hook-form";
+import { Controller, FieldValues, get } from "react-hook-form";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 
 import { Label } from "@/components/ui/label";
@@ -151,9 +151,9 @@ const AppMultiSelect = <T extends FieldValues, TValue = string>({
                 </Command>
               </PopoverContent>
             </Popover>
-            {errors?.[name] && (
+            {get(errors, name) && (
               <p className="text-red-500 text-sm mt-1">
-                {String(errors[name]?.message)}
+                {String(get(errors, name)?.message)}
               </p>
             )}
           </div>

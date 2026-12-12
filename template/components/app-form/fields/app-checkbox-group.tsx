@@ -1,6 +1,6 @@
 "use client";
 
-import { Controller, FieldValues } from "react-hook-form";
+import { Controller, FieldValues, get } from "react-hook-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -72,9 +72,9 @@ const AppCheckboxGroup = <T extends FieldValues, TValue = string>({
                 );
               })}
             </div>
-            {errors?.[name] && (
+            {get(errors, name) && (
               <p className="text-red-500 text-sm mt-1">
-                {String(errors[name]?.message)}
+                {String(get(errors, name)?.message)}
               </p>
             )}
           </div>

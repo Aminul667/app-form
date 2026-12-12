@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { FieldValues } from "react-hook-form";
+import { FieldValues, get } from "react-hook-form";
 import { InputFieldProps } from "../app-form.types";
 
 const AppInputField = <T extends FieldValues>({
@@ -37,9 +37,9 @@ const AppInputField = <T extends FieldValues>({
         {...register(name, registerValueType)}
         disabled={isDisabled}
       />
-      {errors?.[name] && (
+      {get(errors, name) && (
         <p className="text-red-500 text-sm mt-1">
-          {(errors[name] as { message?: string })?.message}
+          {get(errors, name)?.message}
         </p>
       )}
     </div>

@@ -3,7 +3,7 @@
 import { Label } from "@/components/ui/label";
 import { FileText, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { FieldValues, useController } from "react-hook-form";
+import { FieldValues, get, useController } from "react-hook-form";
 import { FormImageUploadProps, UploadZoneCtx } from "../app-form.types";
 
 /* ---------------------------------- */
@@ -210,7 +210,17 @@ const AppFileUploader = <T extends FieldValues>({
     );
   };
 
-  const fieldError = errors?.[name];
+  // `get` resolves nested names like "profile.photos". The value is an array,
+  // so a schema error on one file lands at e.g. "photos.2": fall back to the
+  // first per-file message when there is no array-level one.
+  const fieldError = get(errors, name);
+  const errorMessage: string | undefined =
+    fieldError?.message ??
+    fieldError?.root?.message ??
+    (Array.isArray(fieldError)
+      ? fieldError.find((e: { message?: string } | undefined) => e?.message)
+          ?.message
+      : undefined);
 
   return (
     <div className="space-y-4">
@@ -293,10 +303,8 @@ const AppFileUploader = <T extends FieldValues>({
       )}
 
       {/* Error Message */}
-      {fieldError && (
-        <p className="text-red-500 text-sm mt-1">
-          {String(fieldError?.message)}
-        </p>
+      {errorMessage && (
+        <p className="text-red-500 text-sm mt-1">{errorMessage}</p>
       )}
     </div>
   );

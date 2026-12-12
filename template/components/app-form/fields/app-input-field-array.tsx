@@ -2,7 +2,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { FieldValues, useFieldArray, ArrayPath } from "react-hook-form";
+import { FieldValues, useFieldArray, ArrayPath, get } from "react-hook-form";
 import { InputFieldArrayProps } from "../app-form.types";
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect } from "react";
@@ -41,12 +41,13 @@ const AppInputFieldArray = <T extends FieldValues>({
   const defaultInputClass =
     "flex w-full items-center self-stretch px-3 py-1.5 rounded-md border border-gray-400 bg-white";
 
-  // Get array-level errors
-  const fieldErrors = errors?.[name];
-  const errorMessage =
+  // Array-level error (e.g. min/max length). `get` resolves nested paths
+  // like "profile.tags", which errors[name] would miss.
+  const fieldErrors = get(errors, name);
+  const errorMessage: string | undefined =
     typeof fieldErrors?.message === "string"
       ? fieldErrors.message
-      : (fieldErrors as { root?: { message?: string } })?.root?.message;
+      : fieldErrors?.root?.message;
 
   return (
     <div className={containerClass}>
@@ -54,9 +55,8 @@ const AppInputFieldArray = <T extends FieldValues>({
       <div className="space-y-3">
         {fields.map((field, index) => {
           // Get individual field error
-          const itemError = (
-            errors?.[name] as unknown as { [key: number]: { message?: string } }
-          )?.[index];
+          const itemError: { message?: string } | undefined =
+            fieldErrors?.[index];
 
           return (
             <div key={field.id}>
