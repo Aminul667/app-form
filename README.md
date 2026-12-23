@@ -12,7 +12,7 @@
 
 - ✅ Built with `react-hook-form` and `zod`
 - ✅ Uses `Tailwind CSS` + `shadcn/ui` components, with either Radix or Base UI (shadcn's default)
-- ✅ Reusable form fields: Input, Textarea, Select, Checkbox, Radio, Switch, Combobox, Multi-Select, File/Image Upload, and more
+- ✅ Reusable form fields: Input, Textarea, Select, Checkbox, Radio, Switch, Combobox, Multi-Select, Date Picker, File/Image Upload, and more
 - ✅ One-by-one component installation (shadcn-style)
 - ✅ Dependency-aware CLI (auto-installs internal deps)
 - ✅ Clear warnings for required shadcn & external packages
@@ -48,7 +48,7 @@ This sets up Tailwind CSS, the `@/` import alias and `lib/utils.ts`, all of whic
 npm install react-hook-form zod @hookform/resolvers lucide-react
 ```
 
-Requires **zod v4**. `lucide-react` is only used by the combobox, multi-select, file uploader and input field array.
+Requires **zod v4**. `lucide-react` is only used by the combobox, multi-select, date picker, file uploader and input field array.
 
 ### 3. Install the package
 
@@ -81,6 +81,7 @@ Output:
   - app-checkbox-group — Multiple-choice checkbox group field integrated with AppForm
   - app-combobox — Searchable single-select combobox integrated with AppForm
   - app-multi-select — Searchable multi-select with chips and optional selection limit
+  - app-date-picker — Date picker (single date or range) with min/max dates and a year dropdown
   - app-input-field-array — Dynamic array of input fields with add/remove functionality
   - app-file-uploader — Image/file uploader with preview, drag-and-drop reordering, and size limits
 ```
@@ -130,7 +131,7 @@ npx shadcn@latest add input label
 If you ran `npx app-form init`, you need all of them:
 
 ```bash
-npx shadcn@latest add input label checkbox select textarea switch radio-group popover command button
+npx shadcn@latest add input label checkbox select textarea switch radio-group popover command button calendar
 ```
 
 ---
@@ -155,6 +156,7 @@ components/
         ├── app-select-item.tsx
         ├── app-combobox.tsx
         ├── app-multi-select.tsx
+        ├── app-date-picker.tsx
         └── app-file-uploader.tsx
 </pre>
 

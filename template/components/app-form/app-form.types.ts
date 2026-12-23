@@ -185,6 +185,47 @@ export interface InputFieldArrayProps<T extends FieldValues> {
   isDisabled?: boolean;
 }
 
+// date picker
+
+/** Value stored by AppDatePicker in "range" mode. */
+export type DateRangeValue = { from?: Date; to?: Date };
+
+export interface FormDatePickerProps<T extends FieldValues> {
+  name: Path<T>;
+  control: Control<T>;
+  label?: string;
+  placeholder?: string;
+  errors?: FieldErrors<T>;
+  /**
+   * "single" stores a Date. "range" stores { from, to }.
+   * Defaults to "single".
+   */
+  mode?: "single" | "range";
+  /** Earliest selectable date. */
+  minDate?: Date;
+  /** Latest selectable date. */
+  maxDate?: Date;
+  /** Return true to disable a date, e.g. weekends. */
+  disabledDates?: (date: Date) => boolean;
+  /**
+   * "dropdown" shows month and year selects, handy for birth dates.
+   * Defaults to "label".
+   */
+  captionLayout?: "label" | "dropdown";
+  /** Months shown side by side. Defaults to 1 (2 in range mode). */
+  numberOfMonths?: number;
+  /** Format the selected date(s). Defaults to the browser's locale. */
+  formatDate?: (date: Date) => string;
+  /** Show a "Clear" button in the popover. */
+  clearable?: boolean;
+  containerClass?: string;
+  labelClass?: string;
+  triggerClass?: string;
+  contentClass?: string;
+  calendarClass?: string;
+  isDisabled?: boolean;
+}
+
 // file upload
 
 export type UploadZoneCtx = {

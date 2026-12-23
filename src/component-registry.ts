@@ -162,6 +162,21 @@ export const componentRegistry: Record<string, ComponentMeta> = {
 
   /**
    * -----------------------------
+   * Date Picker (single date or range)
+   * -----------------------------
+   */
+  "app-date-picker": {
+    files: ["app-form/fields/app-date-picker.tsx"],
+    dependsOn: ["app-form"],
+    shadcn: ["popover", "calendar", "label"],
+    external: ["lucide-react"],
+    requires: ["lib/utils.ts"],
+    description:
+      "Date picker (single date or range) with min/max dates and a year dropdown",
+  },
+
+  /**
+   * -----------------------------
    * Input Field Array
    * -----------------------------
    */
