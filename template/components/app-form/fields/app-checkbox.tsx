@@ -1,9 +1,29 @@
 "use client";
 
-import { Controller, FieldValues, FieldError, get } from "react-hook-form";
+import { ReactNode } from "react";
+import {
+  Control,
+  Controller,
+  FieldError,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+} from "react-hook-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { FormCheckboxProps } from "../app-form.types";
+
+export interface FormCheckboxProps<T extends FieldValues> {
+  name: Path<T>;
+  control: Control<T>;
+  label: string;
+  icon?: ReactNode;
+  errors?: FieldErrors<T>;
+  labelClass?: string;
+  containerClass?: string;
+  checkboxClass?: string;
+  isDisabled?: boolean;
+}
 
 const AppCheckbox = <T extends FieldValues>({
   name,

@@ -1,10 +1,33 @@
 "use client";
 
-import { Controller, FieldValues, FieldError, get } from "react-hook-form";
+import {
+  Control,
+  Controller,
+  FieldError,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+} from "react-hook-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { FormCheckboxGroupProps } from "../app-form.types";
+
+export interface FormCheckboxGroupProps<T extends FieldValues, TValue = string> {
+  name: Path<T>;
+  control: Control<T>;
+  label?: string;
+  options: { label: string; value: TValue }[];
+  errors?: FieldErrors<T>;
+  orientation?: "vertical" | "horizontal";
+  containerClass?: string;
+  groupClass?: string;
+  labelClass?: string;
+  itemClass?: string;
+  optionLabelClass?: string;
+  checkboxClass?: string;
+  isDisabled?: boolean;
+}
 
 const AppCheckboxGroup = <T extends FieldValues, TValue = string>({
   name,

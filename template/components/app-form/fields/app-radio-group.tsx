@@ -3,8 +3,31 @@
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
-import { Controller, FieldValues, FieldError, get } from "react-hook-form";
-import { FormRadioGroupProps } from "../app-form.types";
+import {
+  Control,
+  Controller,
+  FieldError,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+} from "react-hook-form";
+
+export interface FormRadioGroupProps<T extends FieldValues, TValue = string> {
+  name: Path<T>;
+  control: Control<T>;
+  label?: string;
+  options: { label: string; value: TValue }[];
+  errors?: FieldErrors<T>;
+  parseValue?: (val: string) => TValue;
+  orientation?: "vertical" | "horizontal";
+  containerClass?: string;
+  groupClass?: string;
+  labelClass?: string;
+  itemClass?: string;
+  optionLabelClass?: string;
+  isDisabled?: boolean;
+}
 
 const AppRadioGroup = <T extends FieldValues, TValue = string>({
   name,

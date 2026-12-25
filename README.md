@@ -170,7 +170,9 @@ npx app-form@latest add app-input-field --overwrite
 npx app-form@latest init --overwrite
 ```
 
-Files that already match the template are left alone. Files that differ are replaced, **including the shared `app-form.tsx` and `app-form.types.ts`**, so any local edits to them are lost. Commit first if you want to review the changes.
+Files that already match the template are left alone. Files that differ are replaced, **including the shared `app-form.tsx`**, so any local edits to them are lost. Commit first if you want to review the changes.
+
+Up to 2.6.0, the fields shared a file called `app-form.types.ts`. Each field now contains its own types, so the CLI no longer adds or changes that file. If you have one, keep it until every field has been updated and nothing imports it, then delete it.
 
 ---
 
@@ -182,7 +184,6 @@ Once initialized, you'll get (under `src/` if your project has one):
 components/
 └── app-form/
     ├── app-form.tsx
-    ├── app-form.types.ts
     └── fields/
         ├── app-input-field.tsx
         ├── app-input-field-array.tsx

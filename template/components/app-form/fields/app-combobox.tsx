@@ -1,7 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Controller, FieldValues, FieldError, get } from "react-hook-form";
+import {
+  Control,
+  Controller,
+  FieldError,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+} from "react-hook-form";
 import { Check, ChevronsUpDown } from "lucide-react";
 
 import { Label } from "@/components/ui/label";
@@ -19,7 +27,26 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { FormComboboxProps } from "../app-form.types";
+
+export interface FormComboboxProps<T extends FieldValues, TValue = string> {
+  name: Path<T>;
+  control: Control<T>;
+  label?: string;
+  placeholder?: string;
+  searchPlaceholder?: string;
+  emptyText?: string;
+  options: { label: string; value: TValue }[];
+  errors?: FieldErrors<T>;
+  parseValue?: (val: string) => TValue;
+  /** Allow clearing the current selection by re-selecting it. */
+  clearable?: boolean;
+  containerClass?: string;
+  labelClass?: string;
+  triggerClass?: string;
+  contentClass?: string;
+  itemClass?: string;
+  isDisabled?: boolean;
+}
 
 const AppCombobox = <T extends FieldValues, TValue = string>({
   name,

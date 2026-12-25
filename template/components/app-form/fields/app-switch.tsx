@@ -1,9 +1,29 @@
 "use client";
 
-import { Controller, FieldValues, FieldError, get } from "react-hook-form";
+import {
+  Control,
+  Controller,
+  FieldError,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+} from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { FormSwitchProps } from "../app-form.types";
+
+export interface FormSwitchProps<T extends FieldValues> {
+  name: Path<T>;
+  control: Control<T>;
+  label: string;
+  description?: string;
+  errors?: FieldErrors<T>;
+  labelClass?: string;
+  descriptionClass?: string;
+  containerClass?: string;
+  switchClass?: string;
+  isDisabled?: boolean;
+}
 
 const AppSwitch = <T extends FieldValues>({
   name,

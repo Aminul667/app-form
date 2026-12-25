@@ -4,10 +4,39 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { FieldValues, useFieldArray, ArrayPath, get } from "react-hook-form";
-import { InputFieldArrayProps } from "../app-form.types";
+import {
+  ArrayPath,
+  Control,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+  useFieldArray,
+} from "react-hook-form";
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect } from "react";
+
+export interface InputFieldArrayProps<T extends FieldValues> {
+  name: Path<T>;
+  control: Control<T>;
+  label?: string;
+  placeholder?: string;
+  /**
+   * Input element type ("text", "number", etc.).
+   * When set to "number" the field will register with
+   * `valueAsNumber` so that RHF treats the value as a number.
+   */
+  type?: string;
+  errors?: FieldErrors<T>;
+  containerClass?: string;
+  inputClass?: string;
+  labelClass?: string;
+  addButtonText?: string;
+  addButtonClass?: string;
+  minFields?: number;
+  /** Disables every input and the add/remove buttons. */
+  isDisabled?: boolean;
+}
 
 const AppInputFieldArray = <T extends FieldValues>({
   name,

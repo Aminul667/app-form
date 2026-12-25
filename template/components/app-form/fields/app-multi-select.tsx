@@ -1,7 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Controller, FieldValues, FieldError, get } from "react-hook-form";
+import {
+  Control,
+  Controller,
+  FieldError,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+} from "react-hook-form";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 
 import { Label } from "@/components/ui/label";
@@ -19,7 +27,27 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { FormMultiSelectProps } from "../app-form.types";
+
+export interface FormMultiSelectProps<T extends FieldValues, TValue = string> {
+  name: Path<T>;
+  control: Control<T>;
+  label?: string;
+  placeholder?: string;
+  searchPlaceholder?: string;
+  emptyText?: string;
+  options: { label: string; value: TValue }[];
+  errors?: FieldErrors<T>;
+  parseValue?: (val: string) => TValue;
+  /** Cap how many options can be selected. */
+  maxSelected?: number;
+  containerClass?: string;
+  labelClass?: string;
+  triggerClass?: string;
+  contentClass?: string;
+  itemClass?: string;
+  chipClass?: string;
+  isDisabled?: boolean;
+}
 
 const AppMultiSelect = <T extends FieldValues, TValue = string>({
   name,

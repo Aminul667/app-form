@@ -3,8 +3,27 @@
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { FieldValues, FieldError, get } from "react-hook-form";
-import { TextareaFieldProps } from "../app-form.types";
+import {
+  FieldError,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+  UseFormRegister,
+} from "react-hook-form";
+
+export interface TextareaFieldProps<T extends FieldValues = FieldValues> {
+  name: Path<T>;
+  label?: string;
+  placeholder?: string;
+  rows?: number;
+  containerClass?: string;
+  textareaClass?: string;
+  labelClass?: string;
+  isDisabled?: boolean;
+  register: UseFormRegister<T>;
+  errors: FieldErrors<T>;
+}
 
 const AppTextarea = <T extends FieldValues>({
   name,

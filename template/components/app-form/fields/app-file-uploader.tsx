@@ -2,9 +2,43 @@
 
 import { Label } from "@/components/ui/label";
 import { FileText, Upload, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { FieldValues, get, useController } from "react-hook-form";
-import { FormImageUploadProps, UploadZoneCtx } from "../app-form.types";
+import { ReactNode, useEffect, useRef, useState } from "react";
+import {
+  Control,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+  useController,
+} from "react-hook-form";
+
+export type UploadZoneCtx = {
+  maxFileSizeMB: number;
+  /** Max number of files allowed (the `maxImages` prop). */
+  maxFiles: number;
+  /** How many more files can still be added. */
+  remaining: number;
+  /** True while files are being dragged over the upload zone. */
+  isDragging: boolean;
+};
+
+export interface FormImageUploadProps<T extends FieldValues> {
+  name: Path<T>;
+  control: Control<T>;
+  errors?: FieldErrors<T>;
+  maxImages?: number;
+  maxFileSizeMB?: number;
+  /**
+   * Accepted file types, same syntax as the input's `accept` attribute
+   * (e.g. "image/*", "application/pdf", ".png,.jpg"). Defaults to "image/*".
+   * Also enforced for drag-and-drop, which bypasses the native attribute.
+   */
+  accept?: string;
+  label?: string;
+  labelClass?: string;
+  containerClass?: string;
+  uploadZoneInner?: ReactNode | ((ctx: UploadZoneCtx) => ReactNode);
+}
 
 /* ---------------------------------- */
 /* Helpers                             */

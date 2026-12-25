@@ -1,13 +1,51 @@
 "use client";
 
 import { useState } from "react";
-import { FieldError, FieldValues, get, useController } from "react-hook-form";
+import {
+  Control,
+  FieldError,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+  useController,
+} from "react-hook-form";
 import { Check, Circle, Eye, EyeOff } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { FormPasswordFieldProps } from "../app-form.types";
+
+/** One line of the password checklist. */
+export interface PasswordRequirement {
+  label: string;
+  /** Return true when the password meets this rule. */
+  test: (value: string) => boolean;
+}
+
+export interface FormPasswordFieldProps<T extends FieldValues> {
+  name: Path<T>;
+  control: Control<T>;
+  label?: string;
+  placeholder?: string;
+  errors?: FieldErrors<T>;
+  /**
+   * Tells password managers whether to fill or suggest a password. Use
+   * "new-password" on sign-up and change-password forms.
+   * Defaults to "current-password".
+   */
+  autoComplete?: "current-password" | "new-password" | "off";
+  /**
+   * Checklist shown under the field, ticked off as the user types. Display
+   * only: enforce the same rules in your schema.
+   */
+  requirements?: PasswordRequirement[];
+  containerClass?: string;
+  labelClass?: string;
+  inputClass?: string;
+  requirementsClass?: string;
+  isDisabled?: boolean;
+}
 
 const AppPasswordField = <T extends FieldValues>({
   name,

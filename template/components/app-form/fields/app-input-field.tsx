@@ -3,8 +3,27 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { FieldValues, FieldError, get } from "react-hook-form";
-import { InputFieldProps } from "../app-form.types";
+import {
+  FieldError,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+  UseFormRegister,
+} from "react-hook-form";
+
+export interface InputFieldProps<T extends FieldValues = FieldValues> {
+  name: Path<T>;
+  label?: string;
+  placeholder?: string;
+  type?: string;
+  containerClass?: string;
+  inputClass?: string;
+  labelClass?: string;
+  isDisabled?: boolean;
+  register: UseFormRegister<T>;
+  errors: FieldErrors<T>;
+}
 
 const AppInputField = <T extends FieldValues>({
   name,

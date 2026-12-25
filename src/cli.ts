@@ -83,8 +83,8 @@ function installComponent(name: string, options: Options) {
   installed.add(name);
 
   // Install internal dependencies first
-  // (with --overwrite these are refreshed too, so fields and the shared
-  // types/core stay on the same version)
+  // (with --overwrite these are refreshed too, so fields and the
+  // core stay on the same version)
   meta.dependsOn?.forEach((dep) => installComponent(dep, options));
 
   // Copy template files
@@ -220,7 +220,7 @@ ${chalk.cyan("Usage:")}
 
 ${chalk.cyan("Options:")}
   -o, --overwrite   Replace existing files that differ from the template,
-                    including the shared app-form core and types files.
+                    including the shared app-form.tsx.
                     Local edits to those files are lost.
   -h, --help        Show this help
   -v, --version     Show the app-form version

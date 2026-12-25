@@ -8,8 +8,31 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { FormSelectProps } from "../app-form.types";
-import { Controller, FieldValues, FieldError, get } from "react-hook-form";
+import {
+  Control,
+  Controller,
+  FieldError,
+  FieldErrors,
+  FieldValues,
+  get,
+  Path,
+} from "react-hook-form";
+
+export interface FormSelectProps<T extends FieldValues, TValue = string> {
+  name: Path<T>;
+  control: Control<T>;
+  label?: string;
+  placeholder?: string;
+  options: { label: string; value: TValue }[];
+  errors?: FieldErrors<T>;
+  parseValue?: (val: string) => TValue;
+  containerClass?: string;
+  labelClass?: string;
+  triggerClass?: string;
+  contentClass?: string;
+  itemClass?: string;
+  isDisabled?: boolean;
+}
 
 const AppSelectItem = <T extends FieldValues, TValue = string>({
   name,
