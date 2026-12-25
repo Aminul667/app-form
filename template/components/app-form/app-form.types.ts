@@ -21,6 +21,39 @@ export interface InputFieldProps<T extends FieldValues = FieldValues> {
   errors: FieldErrors<T>;
 }
 
+// password field props
+
+/** One line of the password checklist. */
+export interface PasswordRequirement {
+  label: string;
+  /** Return true when the password meets this rule. */
+  test: (value: string) => boolean;
+}
+
+export interface FormPasswordFieldProps<T extends FieldValues> {
+  name: Path<T>;
+  control: Control<T>;
+  label?: string;
+  placeholder?: string;
+  errors?: FieldErrors<T>;
+  /**
+   * Tells password managers whether to fill or suggest a password. Use
+   * "new-password" on sign-up and change-password forms.
+   * Defaults to "current-password".
+   */
+  autoComplete?: "current-password" | "new-password" | "off";
+  /**
+   * Checklist shown under the field, ticked off as the user types. Display
+   * only: enforce the same rules in your schema.
+   */
+  requirements?: PasswordRequirement[];
+  containerClass?: string;
+  labelClass?: string;
+  inputClass?: string;
+  requirementsClass?: string;
+  isDisabled?: boolean;
+}
+
 // Option type
 export interface Option<T = string> {
   label: string;

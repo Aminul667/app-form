@@ -12,7 +12,7 @@
 
 - ✅ Built with `react-hook-form` and `zod`: field names, values and errors are typed from your schema
 - ✅ Uses `Tailwind CSS` + `shadcn/ui` components, with either Radix or Base UI (shadcn's default)
-- ✅ 12 fields: Input, Textarea, Checkbox, Checkbox Group, Switch, Radio Group, Select, Combobox, Multi-Select, Date Picker, File Uploader and Input Field Array
+- ✅ 13 fields: Input, Password, Textarea, Checkbox, Checkbox Group, Switch, Radio Group, Select, Combobox, Multi-Select, Date Picker, File Uploader and Input Field Array
 - ✅ You own the code: fields are copied into your project, shadcn-style, one at a time or all at once
 - ✅ A careful CLI: adds what a field depends on, never overwrites your edits, and prints the shadcn/ui command you need
 - ✅ Works with Next.js App Router ("use client")
@@ -48,7 +48,7 @@ This sets up Tailwind CSS, the `@/` import alias and `lib/utils.ts`, all of whic
 npm install react-hook-form zod @hookform/resolvers lucide-react
 ```
 
-Requires **zod v4**. `lucide-react` is only used by the combobox, multi-select, date picker, file uploader and input field array.
+Requires **zod v4**. `lucide-react` is only used by the password field, combobox, multi-select, date picker, file uploader and input field array.
 
 ### 3. Add fields
 
@@ -118,6 +118,7 @@ Output:
 
   - app-form — Core form wrapper using react-hook-form and zod
   - app-input-field — Text input field integrated with AppForm
+  - app-password-field — Password input with a show/hide button and optional live checklist
   - app-checkbox — Checkbox field integrated with AppForm
   - app-select-item — Select dropdown field integrated with AppForm
   - app-textarea — Multi-line textarea field integrated with AppForm
@@ -185,6 +186,7 @@ components/
     └── fields/
         ├── app-input-field.tsx
         ├── app-input-field-array.tsx
+        ├── app-password-field.tsx
         ├── app-textarea.tsx
         ├── app-checkbox.tsx
         ├── app-checkbox-group.tsx

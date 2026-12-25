@@ -58,6 +58,20 @@ export const componentRegistry: Record<string, ComponentMeta> = {
 
   /**
    * -----------------------------
+   * Password Field
+   * -----------------------------
+   */
+  "app-password-field": {
+    files: ["app-form/fields/app-password-field.tsx"],
+    dependsOn: ["app-form"],
+    shadcn: ["input", "label"],
+    external: ["lucide-react"],
+    requires: ["lib/utils.ts"],
+    description: "Password input with a show/hide button and optional live checklist",
+  },
+
+  /**
+   * -----------------------------
    * Checkbox Field
    * -----------------------------
    */
